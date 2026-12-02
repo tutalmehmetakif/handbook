@@ -21,22 +21,40 @@ html,body{height:100%}
 body{background:var(--desk);color:var(--ink);font-family:var(--body);color-scheme:light;overflow:hidden;
   background-image:radial-gradient(circle at 20% 15%,rgba(95,159,172,.22),transparent 45%),radial-gradient(circle at 85% 90%,rgba(106,138,85,.18),transparent 45%);}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-#app{height:100%;display:flex;flex-direction:column}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column}
 #top{padding:14px 24px 0;display:flex;justify-content:space-between;align-items:center;color:#cfe3e6;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 #top b{font-family:var(--display);letter-spacing:0;text-transform:none;font-size:17px;font-weight:500;color:#fff}
 #stage{flex:1;min-height:0;position:relative}
 #persp{position:absolute;inset:0;perspective:2800px}
 #book{position:absolute;left:50%;top:50%;width:1120px;height:760px;margin-left:-560px;margin-top:-380px;
   transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,.05,.25,1)}
-#shadow{position:absolute;left:2%;right:2%;bottom:-34px;height:46px;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%);filter:blur(6px);transform:translateZ(-3px)}
+#shadow{position:absolute;left:2%;right:2%;bottom:-34px;height:46px;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%);transform:translateZ(-3px)}
 .stack{position:absolute;top:4px;height:752px;width:0;transition:width .9s;background:repeating-linear-gradient(90deg,#efe9d8 0 1px,#c9c1ab 1px 2px)}
 .stack-r{left:100%;border-radius:0 3px 3px 0}
 .stack-l{right:100%;border-radius:3px 0 0 3px}
 .leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;
-  transition:transform 1.15s cubic-bezier(.6,.05,.25,1)}
+  transition:transform var(--dur,1150ms) cubic-bezier(.6,.05,.25,1)}
 .leaf.flipped{transform:rotateY(-180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .face.back{transform:rotateY(180deg)}
+.leaf .front{visibility:visible;transition:visibility 0s linear var(--vd,560ms)}
+.leaf .back{visibility:hidden;transition:visibility 0s linear var(--vd,560ms)}
+.leaf.flipped .front{visibility:hidden}
+.leaf.flipped .back{visibility:visible}
+.leaf.off{display:none}
+html,body{overscroll-behavior:none}
+#stage,#book{touch-action:none}
+button{touch-action:manipulation}
+/* flat mode (phones, tablets): no 3D, so Safari does not run out of memory or show the wrong side */
+body.flat #persp{perspective:none}
+body.flat .leaf{transform:none!important;transform-style:flat;transition:none}
+body.flat .face{-webkit-backface-visibility:visible;backface-visibility:visible}
+body.flat .leaf .front{visibility:visible;transform-origin:left center;transform:scaleX(1);transition:transform calc(var(--dur,850ms)*.5) ease-out calc(var(--dly,0ms) + var(--dur,850ms)*.5)}
+body.flat .leaf.flipped .front{visibility:visible;transform:scaleX(0);transition:transform calc(var(--dur,850ms)*.5) ease-in var(--dly,0ms)}
+body.flat .leaf .back{visibility:visible;transform-origin:right center;transform:translateX(-100%) scaleX(0);transition:transform calc(var(--dur,850ms)*.5) ease-in var(--dly,0ms)}
+body.flat .leaf.flipped .back{visibility:visible;transform:translateX(-100%) scaleX(1);transition:transform calc(var(--dur,850ms)*.5) ease-out calc(var(--dly,0ms) + var(--dur,850ms)*.5)}
+body.flat .leaf.turning .pg::after{animation:none}
+body.flat #shadow,body.flat .stack{display:none}
 .pg{position:relative;width:560px;height:760px;background:var(--paper);padding:40px 44px 56px;overflow:hidden;
   background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(0,0,0,.02))}
 .pg.r{border-radius:0 6px 6px 0}.pg.l{border-radius:6px 0 0 6px}
@@ -60,8 +78,8 @@ h3{font-family:var(--display);font-weight:700;font-size:19px;color:var(--ink)}
 p,li{font-size:15px;line-height:1.5}
 .sub{font-size:14.5px;color:#4d6670;margin-bottom:16px}
 .rv{opacity:1}
-.face.active .rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*70ms + 550ms)}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.face.active .rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*50ms + 250ms)}
+@keyframes rise{from{transform:translateY(12px)}to{transform:none}}
 
 /* cover */
 .cover{background:var(--teal-d);color:var(--paper);padding:0;cursor:pointer}
@@ -271,7 +289,7 @@ input[type=range]{width:100%;accent-color:var(--teal-d);height:28px;cursor:point
 #toc-btn{color:#e5f1f3;font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid rgba(255,255,255,.35);border-radius:99px;padding:9px 14px}
 #toc-btn:hover{background:rgba(255,255,255,.14)}
 button:focus-visible{outline:3px solid #bba1d0;outline-offset:2px}
-@media (max-width:860px){#top span{display:none}#toc-btn{display:none}#mid{min-width:120px}}
+@media (max-width:860px){.leaf.turning .pg::after{animation:none}#shadow,.stack{display:none}#top span{display:none}#toc-btn{display:none}#mid{min-width:120px}}
 @media (prefers-reduced-motion:reduce){.leaf,#book,.stack{transition-duration:.2s!important}.leaf.turning .pg::after,.cover .open,.p4 .hl,.chain i{animation:none!important}.face.active .rv{animation:none!important}}
 </style>
 </head>
@@ -559,14 +577,16 @@ const leaves=[...book.querySelectorAll('.leaf')];
 book.querySelectorAll('.face').forEach(f=>f.querySelectorAll('.rv').forEach((e,k)=>e.style.setProperty('--d',k)));
 const stackL=book.querySelector('.stack-l'),stackR=book.querySelector('.stack-r');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DUR=reduce?250:1150;
-let cur=0,side='R',narrow=false,scale=1;
+let DUR=reduce?250:1150;
+let cur=0,side='R',narrow=false,flat=false,scale=1;
 const labels=['Cover','Pages 2–3','Pages 4–5','Pages 6–7','Pages 8–9','Pages 10–11','Pages 12–13','Pages 14–15','Back cover'];
 const dots=document.getElementById('dots');
 labels.forEach((l,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',l);b.onclick=()=>goPage(i===0?1:i*2);dots.appendChild(b)});
 function fit(){
   const st=document.getElementById('stage');const W=st.clientWidth,H=st.clientHeight;
   narrow=W<860;
+  flat=narrow||matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('flat',flat);
+  DUR=reduce?250:(flat?850:1150);book.style.setProperty('--dur',DUR+'ms');
   scale=narrow?Math.min((W-16)/PW,(H-16)/PH):Math.min((W-80)/(2*PW),(H-50)/PH);
   scale=Math.min(scale,1.4);
   place();
@@ -579,14 +599,20 @@ function place(){
   book.style.transform=`translateX(${shiftX()*scale}px) scale(${scale})`;
   stackR.style.width=(NL-cur)*1.6+'px';stackL.style.width=cur*1.6+'px';
 }
+function showWin(lo,hi){leaves.forEach((l,i)=>l.classList.toggle('off',i<lo||i>hi))}
 function setZ(i){leaves[i].style.zIndex=leaves[i].classList.contains('flipped')?i:NL-i}
 function flipTo(n){
   if(n===cur)return;
   const old=cur;cur=n;
   const lo=Math.min(old,n),hi=Math.max(old,n);
+  showWin(lo-2,hi+1);void book.offsetWidth;
+  const endMs=DUR+(reduce?0:(hi-lo)*110)+120;
+  setTimeout(()=>{if(cur===n)showWin(n-2,n+1)},endMs);
   for(let i=lo;i<hi;i++){
     const l=leaves[i];const k=n>old?i-lo:hi-1-i;
     l.style.transitionDelay=(reduce?0:k*110)+'ms';
+    l.style.setProperty('--dly',(reduce?0:k*110)+'ms');
+    l.style.setProperty('--vd',Math.round((reduce?0:k*110)+DUR*0.48)+'ms');
     l.style.zIndex=100+k;
     l.classList.toggle('flipped',i<n);
     l.classList.add('turning');
@@ -675,6 +701,7 @@ book.querySelectorAll('.toc li').forEach(li=>li.setAttribute('role','link'));
 
 /* ---------- start ---------- */
 leaves.forEach((l,i)=>setZ(i));
+showWin(cur-2,cur+1);
 fit();updateUI();
 </script>
 </body>
