@@ -681,7 +681,7 @@ book.addEventListener('click',e=>{
   const sw=t.closest('.sc-sw');
   if(sw){const sc=sw.closest('.sc');sc.querySelectorAll('.sc-sw').forEach(b=>b.classList.toggle('on',b===sw));sc.querySelectorAll('.sc-body').forEach(b=>b.classList.toggle('on',b.dataset.n===sw.dataset.n));return}
   const tab=t.closest('.sc-tab');
-  if(tab){const body=tab.closest('.sc-body');body.querySelectorAll('.sc-tab').forEach(b=>b.classList.toggle('on',b===tab));body.querySelectorAll('.sc-pane').forEach(p=>p.classList.toggle('on',p.dataset.t===tab.dataset.t));return}
+  if(tab){const sc=tab.closest('.sc');const k=tab.dataset.t;sc.querySelectorAll('.sc-tab').forEach(b=>b.classList.toggle('on',b.dataset.t===k));sc.querySelectorAll('.sc-pane').forEach(p=>p.classList.toggle('on',p.dataset.t===k));return}
   const ch=t.closest('.chan');
   if(ch){const was=ch.classList.contains('on');book.querySelectorAll('.chan').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-expanded','false')});if(!was){ch.classList.add('on');ch.setAttribute('aria-expanded','true')}return}
 });
